@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inteligencia de Mercado y Automatización con n8n</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for high quality tech icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- MathJax for rendering the beautiful LaTeX ROI formula -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es6/jax/chtml.js"></script>
+
+    <style>
+        :root {
+            --color-white: #ffffff;
+            --color-pastel-blue: #f0f7ff;
+            --color-accent-blue: #2563eb;
+            --color-dark-blue: #0f172a;
+            --color-pastel-yellow: #fef9c3;
+            --color-accent-yellow: #facc15;
+            --color-vibrant-yellow: #eab308;
+            --font-primary: 'Inter', sans-serif;
+            --font-headings: 'Poppins', sans-serif;
+            --border-radius: 16px;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: var(--font-primary);
+            color: var(--color-dark-blue);
+            background-color: var(--color-white);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-headings);
+            font-weight: 700;
+        }
+
+        /* Utility classes */
+        .bg-pastel-blue { background-color: var(--color-pastel-blue); }
+        .bg-pastel-yellow { background-color: var(--color-pastel-yellow); }
+        .text-accent-blue { color: var(--color-accent-blue); }
+        .text-dark-blue { color: var(--color-dark-blue); }
+        
+        /* Custom Premium Buttons */
+        .btn-premium-yellow {
+            background-color: var(--color-accent-yellow);
+            color: var(--color-dark-blue);
+            font-weight: 700;
+            padding: 14px 28px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--color-dark-blue);
+            box-shadow: 4px 4px 0px var(--color-dark-blue);
+            transition: var(--transition-smooth);
+        }
+        .btn-premium-yellow:hover {
+            background-color: var(--color-white);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--color-dark-blue);
+            color: var(--color-dark-blue);
+        }
+
+        .btn-premium-outline {
+            background-color: transparent;
+            color: var(--color-dark-blue);
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--color-dark-blue);
+            transition: var(--transition-smooth);
+        }
+        .btn-premium-outline:hover {
+            background-color: var(--color-pastel-blue);
+            transform: translateY(-2px);
+        }
+
+        /* Floating social bubbles */
+        .floating-social {
+            position: fixed;
+            bottom: 30px;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .floating-social.right { right: 30px; }
+        .floating-social.left { left: 30px; }
+
+        .bubble-link {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            transition: var(--transition-smooth);
+            text-decoration: none;
+            position: relative;
+        }
+        .bubble-link:hover {
+            transform: scale(1.1) translateY(-5px);
+        }
+        .bubble-whatsapp {
+            background-color: #25d366;
+            color: white;
+            border: 2px solid #ffffff;
+        }
+        .bubble-instagram {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: white;
+            border: 2px solid #ffffff;
+        }
+        .bubble-tooltip {
+            position: absolute;
+            background-color: var(--color-dark-blue);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .bubble-link:hover .bubble-tooltip {
+            opacity: 1;
+        }
+        .bubble-whatsapp .bubble-tooltip { right: 75px; }
+        .bubble-instagram .bubble-tooltip { left: 75px; }
+
+        /* Premium Nav */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--color-pastel-blue);
+            padding: 15px 0;
+        }
+
+        /* Interactive visual n8n workflow nodes */
+        .n8n-node {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            transition: var(--transition-smooth);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .n8n-node.active {
+            border-color: var(--color-accent-blue);
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.25);
+        }
+        .node-connector {
+            height: 4px;
+            background-color: #cbd5e1;
+            align-self: center;
+            position: relative;
+            flex-grow: 1;
+        }
+        .node-connector.active {
+            background-color: var(--color-accent-blue);
+        }
+        .node-pulse {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--color-accent-blue);
+            position: absolute;
+            top: -4px;
+            left: 0;
+            animation: movePulse 2.5s infinite linear;
+        }
+        @keyframes movePulse {
+            0% { left: 0%; opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+
+        /* Traditional vs Automated Cards */
+        .card-vs {
+            border-radius: var(--border-radius);
+            transition: var(--transition-smooth);
+            border: 2px solid transparent;
+            height: 100%;
+        }
+        .card-vs.traditional {
+            background-color: #fafafa;
+            border: 2px solid #e2e8f0;
+        }
+        .card-vs.automated {
+            background-color: var(--color-pastel-blue);
+            border: 2px solid rgba(37, 99, 235, 0.2);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.05);
+        }
+        .card-vs:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Multi-level solutions cards */
+        .level-card {
+            border-radius: var(--border-radius);
+            border: 2px solid #f1f5f9;
+            background-color: var(--color-white);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+        .level-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            border-color: var(--color-accent-blue);
+        }
+        .level-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* FAQ Accordion Styling */
+        .accordion-button:not(.collapsed) {
+            background-color: var(--color-pastel-blue);
+            color: var(--color-dark-blue);
+            box-shadow: none;
+        }
+        .accordion-item {
+            border-radius: var(--border-radius) !important;
+            border: 2px solid var(--color-pastel-blue) !important;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        /* Partner Logos Infinite Slider */
+        .logos-wrapper {
+            overflow: hidden;
+            position: relative;
+            white-space: nowrap;
+            padding: 20px 0;
+        }
+        .logos-track {
+            display: inline-block;
+            animation: scrollLogos 20s linear infinite;
+        }
+        .logo-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 40px;
+            font-weight: 700;
+            color: #94a3b8;
+            font-size: 20px;
+            opacity: 0.7;
+            transition: var(--transition-smooth);
+        }
+        .logo-item i {
+            margin-right: 10px;
+        }
+        .logo-item:hover {
+            color: var(--color-accent-blue);
+            opacity: 1;
+        }
+        @keyframes scrollLogos {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Highlight banner text */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--color-dark-blue) 30%, var(--color-accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top navbar-light">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <span class="p-2 bg-pastel-yellow border border-2 border-dark rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fa-solid fa-brain text-dark"></i>
+                </span>
+                <span class="fw-extrabold text-dark-blue tracking-tight h5 mb-0">IntelData<span class="text-accent-blue">.ve</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link fw-semibold px-3 text-dark-blue" href="#dolor">Problemas</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold px-3 text-dark-blue" href="#soluciones">Solución</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold px-3 text-dark-blue" href="#calculadora">Calcular Ahorro</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold px-3 text-dark-blue" href="#proceso">Detrás de Escena</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold px-3 text-dark-blue" href="#testimonios">Casos de Éxito</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold px-3 text-dark-blue" href="#faqs">Preguntas</a></li>
+                    <li class="nav-item ms-lg-2">
+                        <a href="#agendamiento" class="btn btn-premium-yellow py-2 px-4">Auditoría Gratis</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: Hero Section -->
+    <section class="py-5 bg-pastel-blue border-bottom border-2 border-dark" id="hero">
+        <div class="container py-4">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="badge bg-pastel-yellow text-dark-blue border border-2 border-dark fw-bold mb-3 px-3 py-2 text-uppercase tracking-wider">
+                        <i class="fa-solid fa-bolt me-1"></i> Inteligencia de Mercado sin los Precios Corporativos de Siempre
+                    </span>
+                    <h1 class="display-4 text-gradient fw-extrabold mb-4 lh-sm">
+                        Monitorea a tu competencia y automatiza tus reportes de ventas en piloto automático.
+                    </h1>
+                    <p class="lead text-muted mb-4 fs-5">
+                        Conectamos los precios de tus competidores, las tasas oficiales del BCV y tus canales de WhatsApp directamente a tu base de datos utilizando <strong class="text-accent-blue">n8n</strong>. Sin pagar costosas suscripciones mensuales de Zapier.
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        <a href="#agendamiento" class="btn btn-premium-yellow text-center">
+                            <i class="fa-solid fa-calendar-check me-2"></i> Obtener mi Auditoría de Datos Gratis
+                        </a>
+                        <a href="#calculadora" class="btn btn-premium-outline text-center">
+                            <i class="fa-solid fa-play me-2"></i> Ver una demo en vivo
+                        </a>
+                    </div>
+                    <div class="mt-4 d-flex align-items-center gap-3">
+                        <span class="text-xs text-muted d-flex align-items-center gap-1">
+                            <i class="fa-solid fa-server text-accent-blue"></i> Auto-hospedado en Venezuela/Internacional
+                        </span>
+                        <span class="text-xs text-muted">•</span>
+                        <span class="text-xs text-muted d-flex align-items-center gap-1">
+                            <i class="fa-solid fa-circle-check text-success"></i> Sin límites de tareas
+                        </span>
+                    </div>
+                </div>
+                <!-- Interactive n8n visual flow demo -->
+                <div class="col-lg-6">
+                    <div class="p-4 bg-white border border-2 border-dark rounded-4 shadow-lg position-relative overflow-hidden">
+                        <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="bg-dark p-2 text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                    <i class="fa-solid fa-network-wired text-warning"></i>
+                                </span>
+                                <div>
+                                    <h6 class="mb-0 text-dark-blue">Flujo Automático en Vivo</h6>
+                                    <small class="text-muted text-xs">Ejecución simulada con n8n</small>
+                                </div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25 px-2.5 py-1 rounded">
+                                <span class="spinner-grow spinner-grow-sm me-1" role="status"></span> Conectado
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex flex-column gap-3">
+                            <!-- Visual flow steps -->
+                            <div class="d-flex align-items-center n8n-node border-2 border-dark" id="hero-node-1">
+                                <div class="bg-pastel-yellow p-2 rounded-3 me-3 text-dark border border-dark">
+                                    <i class="fa-brands fa-whatsapp fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <strong class="text-sm">Activador de Pedido</strong>
+                                    <div class="text-xs text-muted">Mensaje recibido en WhatsApp</div>
+                                </div>
+                                <span class="badge bg-primary text-xs">Trigger</span>
+                            </div>
+
+                            <div class="text-center py-1">
+                                <i class="fa-solid fa-arrow-down-long text-accent-blue animate__animated animate__bounce infinite" style="font-size: 20px;"></i>
+                            </div>
+
+                            <div class="d-flex align-items-center n8n-node" id="hero-node-2">
+                                <div class="bg-primary-subtle p-2 rounded-3 me-3 text-accent-blue">
+                                    <i class="fa-solid fa-database fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <strong class="text-sm">Base de Datos local (PostgreSQL)</strong>
+                                    <div class="text-xs text-muted">Verifica stock y tasa BCV actual</div>
+                                </div>
+                                <span class="badge bg-secondary text-xs">Consulta</span>
+                            </div>
+
+                            <div class="text-center py-1">
+                                <i class="fa-solid fa-arrow-down-long text-accent-blue animate__animated animate__bounce infinite" style="font-size: 20px;"></i>
+                            </div>
+
+                            <div class="d-flex align-items-center n8n-node" id="hero-node-3">
+                                <div class="bg-warning-subtle p-2 rounded-3 me-3 text-warning">
+                                    <i class="fa-solid fa-file-invoice-dollar fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <strong class="text-sm">Generador de Alertas</strong>
+                                    <div class="text-xs text-muted">Notificación de margen de ganancia</div>
+                                </div>
+                                <span class="badge bg-success text-xs">Acción</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Prueba Social (Infinite Loop of Venezuelan brands/references) -->
+    <section class="py-4 border-bottom border-2 border-dark bg-white">
+        <div class="container text-center">
+            <p class="text-muted fw-semibold text-uppercase tracking-wider small mb-3">
+                Líderes de operaciones en Venezuela ya optimizan sus decisiones diarias con nuestro ecosistema de datos
+            </p>
+            <div class="logos-wrapper">
+                <div class="logos-track">
+                    <div class="logo-item"><i class="fa-solid fa-truck-fast"></i> Delivery Express Caracas</div>
+                    <div class="logo-item"><i class="fa-solid fa-prescription-bottle-medical"></i> PharmaGrupo VE</div>
+                    <div class="logo-item"><i class="fa-solid fa-cart-shopping"></i> Supertiendas Zulianas</div>
+                    <div class="logo-item"><i class="fa-solid fa-mobile-screen"></i> TecnoPhone Maracaibo</div>
+                    <div class="logo-item"><i class="fa-solid fa-warehouse"></i> Distribuidora de Oriente</div>
+                    <div class="logo-item"><i class="fa-solid fa-fish"></i> Alimentos del Llano</div>
+                    <!-- Duplicate for infinite scroll effect -->
+                    <div class="logo-item"><i class="fa-solid fa-truck-fast"></i> Delivery Express Caracas</div>
+                    <div class="logo-item"><i class="fa-solid fa-prescription-bottle-medical"></i> PharmaGrupo VE</div>
+                    <div class="logo-item"><i class="fa-solid fa-cart-shopping"></i> Supertiendas Zulianas</div>
+                    <div class="logo-item"><i class="fa-solid fa-mobile-screen"></i> TecnoPhone Maracaibo</div>
+                    <div class="logo-item"><i class="fa-solid fa-warehouse"></i> Distribuidora de Oriente</div>
+                    <div class="logo-item"><i class="fa-solid fa-fish"></i> Alimentos del Llano</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: La Fricción / El Dolor -->
+    <section class="py-5 bg-white" id="dolor">
+        <div class="container py-4">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="badge bg-danger-subtle text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill fw-bold mb-2">EL PROBLEMA REAL</span>
+                <h2 class="h1 text-dark-blue fw-extrabold mb-3">¿Cuánto te cuesta la inacción y los datos desactualizados?</h2>
+                <p class="text-muted lead">Operar en el cambiante mercado venezolano con procesos de hace una década drena tus ingresos diariamente.</p>
+            </div>
+            
+            <div class="row g-4 justify-content-center">
+                <!-- Pain Point 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card-vs traditional p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="p-2 bg-danger-subtle text-danger rounded-3 me-3">
+                                <i class="fa-solid fa-circle-exclamation fa-lg"></i>
+                            </span>
+                            <h5 class="mb-0 text-dark-blue">Brecha de datos manual</h5>
+                        </div>
+                        <p class="text-muted text-sm">
+                            ¿Sigues descargando PDFs de inflación y transcribiendo tasas de cambio del BCV a mano todas las mañanas? Un error de transcripción puede arruinar tus márgenes de ganancia hoy mismo.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Pain Point 2 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card-vs traditional p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="p-2 bg-danger-subtle text-danger rounded-3 me-3">
+                                <i class="fa-solid fa-clock-rotate-left fa-lg"></i>
+                            </span>
+                            <h5 class="mb-0 text-dark-blue">Fuga de ventas en WhatsApp</h5>
+                        </div>
+                        <p class="text-muted text-sm">
+                            Clientes que quedan sin responder o se van a la competencia porque tu equipo de atención está ocupado pasando datos de pedidos manualmente a una hoja de Excel o CRM estático.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Pain Point 3 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card-vs traditional p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="p-2 bg-danger-subtle text-danger rounded-3 me-3">
+                                <i class="fa-solid fa-hand-holding-dollar fa-lg"></i>
+                            </span>
+                            <h5 class="mb-0 text-dark-blue">Costo de nube internacional</h5>
+                        </div>
+                        <p class="text-muted text-sm">
+                            Zapier cobrándote cientos de dólares mensuales en comisiones y suscripciones por tareas simples que podrías ejecutar ilimitadamente y gratis en tu propio servidor VPS por solo $5 al mes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traditional vs Automated Comparison -->
+            <div class="row mt-5 g-4 align-items-stretch">
+                <div class="col-md-6">
+                    <div class="card-vs traditional p-4 border-2 border-danger border-opacity-25 h-100">
+                        <h4 class="text-danger mb-4"><i class="fa-solid fa-circle-xmark me-2"></i>El Método Tradicional</h4>
+                        <ul class="list-unstyled d-flex flex-column gap-3">
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-circle-minus text-danger mt-1"></i>
+                                <span><strong>Actualización Semanal:</strong> Tus reportes se desfasan en el momento que se imprimen o exportan a PDF.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-circle-minus text-danger mt-1"></i>
+                                <span><strong>Fugas Operativas:</strong> Tu personal pasa hasta el 40% del tiempo reescribiendo información de una pantalla a otra.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-circle-minus text-danger mt-1"></i>
+                                <span><strong>Costos de Licencias:</strong> Pago de APIs de integración que penalizan el crecimiento de volumen de datos.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card-vs automated p-4 border-2 border-success border-opacity-25 h-100">
+                        <h4 class="text-success mb-4"><i class="fa-solid fa-circle-check me-2"></i>El Método Automatizado (n8n)</h4>
+                        <ul class="list-unstyled d-flex flex-column gap-3">
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-circle-plus text-success mt-1"></i>
+                                <span><strong>Tiempo Real Absoluto:</strong> Monitoreo activo de precios cada 3 horas. Datos del BCV actualizados al instante.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-circle-plus text-success mt-1"></i>
+                                <span><strong>Eficiencia Liberada:</strong> El personal se enfoca en vender y fidelizar clientes, no en copiar tablas de Excel.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-circle-plus text-success mt-1"></i>
+                                <span><strong>Servidor VPS Propio:</strong> Control de infraestructura con costos fijos hiperbajos ($5 USD al mes) sin límites arbitrarios.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: La Solución (Niveles de Madurez Tecnológica) -->
+    <section class="py-5 bg-pastel-blue border-top border-bottom border-2 border-dark" id="soluciones">
+        <div class="container py-4">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="badge bg-pastel-yellow text-dark-blue border border-2 border-dark fw-bold mb-2">NUESTROS SERVICIOS</span>
+                <h2 class="h1 text-dark-blue fw-extrabold mb-3">Escala tus Datos Según el Nivel de tu Negocio</h2>
+                <p class="text-muted lead">Desarrollamos soluciones adaptadas a tu madurez tecnológica, desde análisis básicos hasta automatización total de procesos con Inteligencia Artificial.</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Level 1 -->
+                <div class="col-lg-4">
+                    <div class="level-card p-4 h-100">
+                        <span class="level-badge bg-secondary-subtle text-secondary">Nivel 1</span>
+                        <div class="p-3 bg-pastel-blue rounded-3 d-inline-block mb-4 text-accent-blue">
+                            <i class="fa-solid fa-chart-line fa-2x"></i>
+                        </div>
+                        <h3 class="h4 text-dark-blue mb-3">Inteligencia de Mercado Local</h3>
+                        <p class="text-muted text-sm mb-4">La base fundamental para tomar decisiones basadas en datos objetivos del mercado venezolano actual.</p>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Estudios sectoriales ágiles de consumo</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Diagnóstico inicial gratuito de datos</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Alertas de tasas y tendencias en WhatsApp</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Level 2 -->
+                <div class="col-lg-4">
+                    <div class="level-card p-4 h-100">
+                        <span class="level-badge bg-primary-subtle text-primary">Nivel 2</span>
+                        <div class="p-3 bg-pastel-blue rounded-3 d-inline-block mb-4 text-accent-blue">
+                            <i class="fa-solid fa-chart-pie fa-2x"></i>
+                        </div>
+                        <h3 class="h4 text-dark-blue mb-3">Dashboards en Tiempo Real</h3>
+                        <p class="text-muted text-sm mb-4">Lleva el control total de lo que ocurre en tu empresa y la competencia desde un solo lugar dinámico.</p>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Conexión a Looker Studio o PowerBI</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Monitoreo de competencia (MercadoLibre, IG)</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Análisis predictivo de rotación de stock</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Level 3 -->
+                <div class="col-lg-4">
+                    <div class="level-card p-4 h-100 border-2 border-dark" style="box-shadow: 6px 6px 0px var(--color-dark-blue);">
+                        <span class="level-badge bg-warning text-dark border border-dark fw-extrabold">Nivel 3 • RECOMENDADO</span>
+                        <div class="p-3 bg-pastel-yellow rounded-3 d-inline-block mb-4 text-dark border border-dark">
+                            <i class="fa-solid fa-robot fa-2x"></i>
+                        </div>
+                        <h3 class="h4 text-dark-blue mb-3">Hiper-Automatización</h3>
+                        <p class="text-muted text-sm mb-4">Cero intervención humana en procesos rutinarios. n8n ejecutándose ilimitadamente para ti.</p>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Instalación de n8n en VPS propio ($5/mes)</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Integración directa de CRM, ERPs y WhatsApp</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2 text-sm">
+                                <i class="fa-solid fa-check text-accent-blue"></i>
+                                <span>Agentes de IA para extraer datos de facturas</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: Demo Interactiva & Calculadora de ROI -->
+    <section class="py-5 bg-white" id="calculadora">
+        <div class="container py-4">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="badge bg-pastel-yellow text-dark-blue border border-2 border-dark fw-bold mb-2">SIMULADOR DE RENTABILIDAD</span>
+                    <h2 class="h1 text-dark-blue fw-extrabold mb-3">Calcula Tu Ahorro Mensual con Automatización</h2>
+                    <p class="text-muted mb-4">
+                        Descubre de forma precisa el retorno de inversión financiero al automatizar tus reportes de mercado y transcripción manual en lugar de emplear operarios o licencias SaaS internacionales costosas.
+                    </p>
+                    
+                    <!-- Beautiful LaTeX Representation of the formula with a detailed variable breakdown -->
+                    <div class="p-4 bg-pastel-blue border border-2 border-dark rounded-4 mb-4 shadow-sm">
+                        <div class="small fw-semibold text-accent-blue mb-3 text-uppercase tracking-wider">
+                            <i class="fa-solid fa-calculator me-1"></i> Fórmula de Ahorro Mensual (LaTeX)
+                        </div>
+                        <div class="d-flex justify-content-center align-items-center py-3 px-2 bg-white border border-2 border-dark rounded-3 text-dark-blue overflow-auto mb-4">
+                            <!-- Visual LaTeX Formula Block using MathJax -->
+                            <div class="fs-6 text-center w-100">
+                                \[ \text{Ahorro} = \left( \mathbf{H_m} \times 4.33 \times \mathbf{C_h} \right) - \mathbf{C_{vps}} \]
+                            </div>
+                        </div>
+
+                        <!-- Explicit Legend Breakdown of the Formula -->
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-dark text-accent-yellow px-2 py-1 align-self-start font-monospace">H_m</span>
+                                    <div>
+                                        <strong class="text-xs text-dark-blue d-block">Horas Manuales</strong>
+                                        <span class="text-xs text-muted">Tiempo total semanal dedicado a tareas manuales y reportes.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-dark text-accent-yellow px-2 py-1 align-self-start font-monospace">4.33</span>
+                                    <div>
+                                        <strong class="text-xs text-dark-blue d-block">Factor Mensual</strong>
+                                        <span class="text-xs text-muted">Promedio exacto de semanas que componen un mes calendario.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-dark text-accent-yellow px-2 py-1 align-self-start font-monospace">C_h</span>
+                                    <div>
+                                        <strong class="text-xs text-dark-blue d-block">Costo por Hora</strong>
+                                        <span class="text-xs text-muted">Valor promedio del salario u honorarios por hora del personal.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-dark text-accent-yellow px-2 py-1 align-self-start font-monospace">C_{vps}</span>
+                                    <div>
+                                        <strong class="text-xs text-dark-blue d-block">Costo VPS ($5)</strong>
+                                        <span class="text-xs text-muted">Gasto operativo mensual del servidor n8n auto-hospedado.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-sm text-muted">
+                        *Asumimos un costo de servidor VPS auto-hospedado de tan solo <strong>$5 USD</strong> mensuales frente a cientos de dólares en licencias externas de Zapier o Make.
+                    </p>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="p-4 bg-pastel-blue border border-2 border-dark rounded-4 shadow-sm">
+                        <h4 class="text-dark-blue mb-4 d-flex align-items-center justify-content-between">
+                            <span>Simulador Interactivo</span>
+                            <i class="fa-solid fa-sliders text-accent-blue"></i>
+                        </h4>
+                        
+                        <!-- Slider 1: Horas semanales -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label for="hoursRange" class="form-label fw-bold mb-0">Horas semanales de transcripción:</label>
+                                <span class="badge bg-dark px-3 py-2 text-accent-yellow fs-6" id="hoursVal">20 hrs</span>
+                            </div>
+                            <input type="range" class="form-range" id="hoursRange" min="1" max="60" value="20">
+                            <div class="d-flex justify-content-between text-xs text-muted">
+                                <span>1 hora</span>
+                                <span>60 horas</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Slider 2: Costo por hora -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label for="costRange" class="form-label fw-bold mb-0">Costo promedio de hora laboral (USD):</label>
+                                <span class="badge bg-dark px-3 py-2 text-accent-yellow fs-6" id="costVal">$8/hr</span>
+                            </div>
+                            <input type="range" class="form-range" id="costRange" min="2" max="30" value="8">
+                            <div class="d-flex justify-content-between text-xs text-muted">
+                                <span>$2 USD</span>
+                                <span>$30 USD</span>
+                            </div>
+                        </div>
+
+                        <!-- Interactive VPS toggler -->
+                        <div class="p-3 bg-white border border-2 border-dark rounded-3 mb-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong class="text-sm text-dark-blue">Costo Operativo VPS (n8n auto-hospedado)</strong>
+                                <div class="text-xs text-muted">Servidor privado virtual dedicado</div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success fs-6">$5.00 / mes</span>
+                        </div>
+
+                        <!-- Ahorro total calculated display -->
+                        <div class="p-4 bg-dark text-white rounded-4 border border-2 border-dark text-center shadow-lg">
+                            <h5 class="text-accent-yellow text-uppercase fw-bold mb-2">TU AHORRO MENSUAL ESTIMADO</h5>
+                            <span class="display-5 fw-extrabold text-white" id="totalAhorro">$687.80</span>
+                            <span class="fs-5 text-accent-yellow"> USD</span>
+                            <p class="text-xs text-muted mt-2 mb-0">Equivale a más de <strong><span id="hoursSavedAnual">1,039</span> horas</strong> de trabajo libre de errores al año.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: Testimonios de Autoridad (Casos de Éxito) -->
+    <section class="py-5 bg-white border-top border-bottom border-2 border-dark" id="testimonios">
+        <div class="container py-4">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="badge bg-pastel-yellow text-dark-blue border border-2 border-dark fw-bold mb-2 text-uppercase">MÉTRICAS REALES</span>
+                <h2 class="h1 text-dark-blue fw-extrabold mb-3">Casos de Éxito de Líderes en Venezuela</h2>
+                <p class="text-muted lead">Conoce de primera mano cómo optimizamos el margen y el tiempo de líderes de negocio en Venezuela.</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Case Study 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-pastel-blue border border-2 border-dark rounded-4 h-100 d-flex flex-column justify-content-between position-relative" style="box-shadow: 4px 4px 0px var(--color-dark-blue);">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150" alt="Ing. Gabriela Rivas" class="rounded-circle border border-2 border-dark object-cover" style="width: 60px; height: 60px;">
+                                <div>
+                                    <h5 class="mb-0 text-dark-blue fw-bold">Ing. Gabriela Rivas</h5>
+                                    <small class="text-accent-blue fw-semibold">Directora de Operaciones</small>
+                                    <div class="text-xs text-muted">PharmaGrupo VE (Caracas)</div>
+                                </div>
+                            </div>
+                            <p class="text-sm text-dark-blue mb-4">
+                                "Pasamos de actualizar nuestros precios manualmente una vez por semana a tener un scraper automatizado con n8n que analiza MercadoLibre cada 3 horas. Nuestras ventas subieron un 25% porque siempre tenemos el precio óptimo en el mercado venezolano."
+                            </p>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between border-top pt-3 border-dark border-opacity-10 mt-auto">
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25">+25% Ventas</span>
+                            <span class="text-xs text-muted">E-commerce / Retail</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 2 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-pastel-blue border border-2 border-dark rounded-4 h-100 d-flex flex-column justify-content-between position-relative" style="box-shadow: 4px 4px 0px var(--color-dark-blue);">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=150&h=150" alt="Carlos Mendoza" class="rounded-circle border border-2 border-dark object-cover" style="width: 60px; height: 60px;">
+                                <div>
+                                    <h5 class="mb-0 text-dark-blue fw-bold">Carlos Mendoza</h5>
+                                    <small class="text-accent-blue fw-semibold">Fundador & CEO</small>
+                                    <div class="text-xs text-muted">Delivery Express (Maracaibo)</div>
+                                </div>
+                            </div>
+                            <p class="text-sm text-dark-blue mb-4">
+                                "El flujo de automatización redujo la fricción de entrada de pedidos desde WhatsApp. Toda la información ahora cae directo a nuestra base de datos local y emite facturas en PDF sin errores de transcripción humana."
+                            </p>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between border-top pt-3 border-dark border-opacity-10 mt-auto">
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25">-35h manuales/semana</span>
+                            <span class="text-xs text-muted">Logística & Delivery</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 3 -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="p-4 bg-pastel-blue border border-2 border-dark rounded-4 h-100 d-flex flex-column justify-content-between position-relative" style="box-shadow: 4px 4px 0px var(--color-dark-blue);">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=150&h=150" alt="Elena Silva" class="rounded-circle border border-2 border-dark object-cover" style="width: 60px; height: 60px;">
+                                <div>
+                                    <h5 class="mb-0 text-dark-blue fw-bold">Elena Silva</h5>
+                                    <small class="text-accent-blue fw-semibold">Gerente de E-commerce</small>
+                                    <div class="text-xs text-muted">Supertiendas Zulianas</div>
+                                </div>
+                            </div>
+                            <p class="text-sm text-dark-blue mb-4">
+                                "Cancelar nuestra suscripción de $250/mes de Zapier para alojar todo en un VPS de $5 usando n8n fue la mejor decisión operativa del año. El sistema procesa más de 12.000 transacciones mensuales de forma impecable."
+                            </p>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between border-top pt-3 border-dark border-opacity-10 mt-auto">
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25">$245 Ahorro mensual</span>
+                            <span class="text-xs text-muted">Distribución Masiva</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: Formulario de Contacto Directo para Consultas o Dudas -->
+    <section class="py-5 bg-white" id="contacto">
+        <div class="container py-4">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-5">
+                    <span class="badge bg-pastel-yellow text-dark-blue border border-2 border-dark fw-bold mb-2">SOPORTE DIRECTO</span>
+                    <h2 class="h1 text-dark-blue fw-extrabold mb-3">¿Tienes alguna duda o inquietud?</h2>
+                    <p class="text-muted mb-4">
+                        ¿Quieres saber si n8n se integra con un ERP local específico o si tu base de datos actual es compatible? Envíanos tu consulta directamente. Te responderemos personalmente a tu número de WhatsApp o correo electrónico en menos de 24 horas hábiles.
+                    </p>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="p-3 bg-pastel-blue border border-2 border-dark rounded-4 d-flex align-items-center gap-3">
+                            <div class="bg-white p-2 rounded-3 border border-dark">
+                                <i class="fa-solid fa-circle-question text-accent-blue fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark-blue">Consultas Técnicas Gratuitas</h6>
+                                <p class="text-xs text-muted mb-0">Respondemos sin compromisos de venta de software.</p>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-pastel-blue border border-2 border-dark rounded-4 d-flex align-items-center gap-3">
+                            <div class="bg-white p-2 rounded-3 border border-dark">
+                                <i class="fa-solid fa-clock-rotate-left text-accent-blue fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark-blue">Respuesta Ultra Rápida</h6>
+                                <p class="text-xs text-muted mb-0">Monitoreamos el backend para dar soporte inmediato.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="p-4 bg-pastel-blue border border-2 border-dark rounded-4 shadow-sm" style="box-shadow: 6px 6px 0px var(--color-dark-blue);">
+                        <h4 class="text-dark-blue fw-extrabold mb-4"><i class="fa-solid fa-envelope-open-text me-2 text-accent-blue"></i>Enviar Mensaje / Consulta Directa</h4>
+                        <form id="directInquiryForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="contactFormName" class="form-label fw-bold">Nombre Completo:</label>
+                                        <input type="text" class="form-control border-2 border-dark py-2.5" id="contactFormName" placeholder="Ej. Carlos Mendoza" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="contactFormWhatsapp" class="form-label fw-bold">Número de WhatsApp (con código):</label>
+                                        <input type="tel" class="form-control border-2 border-dark py-2.5" id="contactFormWhatsapp" placeholder="Ej. +584241234567" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="contactFormMessage" class="form-label fw-bold">Describe tu duda, inquietud o el flujo que te gustaría automatizar:</label>
+                                <textarea class="form-control border-2 border-dark py-2" id="contactFormMessage" rows="4" placeholder="Escribe aquí tu pregunta detallada..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-premium-yellow w-100 py-3">
+                                <i class="fa-solid fa-paper-plane me-2"></i> Enviar mi Consulta de Manera Segura
+                            </button>
+                        </form>
+
+                        <!-- Simulated Response State Box -->
+                        <div id="contactFormSuccess" class="mt-4 p-3 bg-dark text-white rounded-3 border border-dark font-monospace text-xs d-none">
+                            <div class="text-success">[IntelData System] Transmitiendo consulta de <span id="logContactName">Nombre</span> por API segura...</div>
+                            <div class="text-warning">[n8n Workflow] Activando Webhook directo a equipo de soporte...</div>
+                            <div class="text-info">[n8n Status] Alerta de WhatsApp enviada a consultoría con éxito.</div>
+                            <div class="text-light mt-1">¡Gracias! Te contactaremos al número <span id="logContactWhatsapp">WhatsApp</span> muy pronto.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: Oferta y Agendamiento (Formulario de Micro-Conversión Interactivo) -->
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Selecciona el horario:</label>
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <button class="btn btn-outline-dark w-100 py-2 step1-time-btn" data-time="09:30 AM">09:30 AM</button>
+                                    </div>
+                                    <div class="col-4">
+                                        <button class="btn btn-outline-dark w-100 py-2 step1-time-btn" data-time="11:00 AM">11:00 AM</button>
+                                    </div>
+                                    <div class="col-4">
+                                        <button class="btn btn-outline-dark w-100 py-2 step1-time-btn" data-time="02:30 PM">02:30 PM</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="button" class="btn btn-premium-yellow" id="toStep2" disabled>Siguiente Paso <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 Form (Micro-conversion questionnaire requested) -->
+                        <div id="step2" class="d-none">
+                            <form id="microConversionForm">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nombre Completo:</label>
+                                    <input type="text" class="form-control border-2 border-dark py-2" id="clientName" placeholder="Ej. Carlos Mendoza" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Correo Electrónico:</label>
+                                    <input type="email" class="form-control border-2 border-dark py-2" id="clientEmail" placeholder="ejemplo@empresa.com" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">¿Cuál es tu principal canal de captación de clientes hoy?</label>
+                                    <select class="form-select border-2 border-dark py-2" id="leadChannel" required>
+                                        <option value="" disabled selected>Selecciona una opción</option>
+                                        <option value="Instagram">Instagram</option>
+                                        <option value="WhatsApp">WhatsApp</option>
+                                        <option value="Tienda física">Tienda física</option>
+                                        <option value="Sitio Web / E-commerce">Sitio Web / E-commerce</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">¿Qué herramienta utilizas para almacenar tus datos?</label>
+                                    <select class="form-select border-2 border-dark py-2" id="leadStorage" required>
+                                        <option value="" disabled selected>Selecciona una opción</option>
+                                        <option value="Excel">Excel / Google Sheets</option>
+                                        <option value="CRM">CRM Corporativo (HubSpot, Salesforce, etc.)</option>
+                                        <option value="Ninguna">Ninguna / Todo se queda en WhatsApp</option>
+                                    </select>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">¿Qué volumen de tareas repetitivas te gustaría automatizar primero?</label>
+                                    <select class="form-select border-2 border-dark py-2" id="leadVolume" required>
+                                        <option value="" disabled selected>Selecciona una opción</option>
+                                        <option value="Pocas tareas">Pocas tareas (menos de 5 horas semanales)</option>
+                                        <option value="Medio">Moderado (5 a 15 horas semanales)</option>
+                                        <option value="Mucho volumen">Gran volumen de tareas manuales repetitivas</option>
+                                    </select>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <button type="button" class="btn btn-outline-dark" id="backToStep1">Atrás</button>
+                                    <button type="submit" class="btn btn-premium-yellow">Confirmar Agendamiento <i class="fa-solid fa-paper-plane ms-2"></i></button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Step 3 (Success & Simulation Output) -->
+                        <div id="step3" class="d-none text-center py-4">
+                            <span class="p-3 bg-success-subtle text-success rounded-circle d-inline-flex mb-4">
+                                <i class="fa-solid fa-circle-check fa-3x animate__animated animate__heartBeat infinite"></i>
+                            </span>
+                            <h3 class="text-dark-blue mb-2">¡Agendamiento Confirmado!</h3>
+                            <p class="text-muted mb-4">Tu llamada estratégica ha sido reservada con éxito.</p>
+                            
+                            <!-- Simulation response console showing n8n processing background -->
+                            <div class="p-3 bg-dark text-start font-monospace text-xs text-white rounded-3 border border-dark">
+                                <div class="text-warning">[n8n Status] Webhook recibido correctamente...</div>
+                                <div class="text-success">[n8n Success] Creando contacto en Google Sheets / CRM...</div>
+                                <div class="text-info">[n8n Scraper] Analizando volumen de competidores del sector...</div>
+                                <div class="text-light">[n8n PDF] Generando Diagnóstico Corporativo Automatizado para <span id="spanClientEmail">cliente@correo.com</span>...</div>
+                                <div class="text-success">[n8n Success] Correo de confirmación enviado. ¡Listo!</div>
+                            </div>
+                            
+                            <p class="text-xs text-muted mt-3">Te hemos enviado un correo de confirmación con los detalles de acceso a la llamada de Zoom/Google Meet.</p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+    <!-- SECTION 10: Preguntas Frecuentes -->
+    <section class="py-5 bg-white border-top border-bottom border-2 border-dark" id="faqs">
+        <div class="container py-4">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="badge bg-pastel-yellow text-dark-blue border border-2 border-dark fw-bold mb-2">RESOLVIENDO DUDAS</span>
+                <h2 class="h1 text-dark-blue fw-extrabold mb-3">Preguntas Frecuentes</h2>
+                <p class="text-muted lead">Respuestas claras a tus inquietudes de infraestructura, costos y viabilidad.</p>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="accordion" id="faqAccordion">
+                        
+                        <!-- FAQ 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button class="accordion-button collapsed fw-bold text-dark-blue" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                    ¿Necesito pagar suscripciones costosas en dólares para usar n8n?
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted text-sm">
+                                    No. Te enseñamos y ayudamos a configurar n8n en un servidor VPS propio de bajo costo ($5 USD mensuales). Tendrás automatizaciones ilimitadas sin las molestas restricciones de planes mensuales de Zapier o Make.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAQ 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button collapsed fw-bold text-dark-blue" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                    ¿Esto funciona si mi negocio se maneja principalmente por WhatsApp?
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted text-sm">
+                                    Totalmente. Automatizamos flujos para que los mensajes de WhatsApp alimenten tus bases de datos, generen alertas internas y guarden los datos de tus leads automáticamente sin errores humanos.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAQ 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button class="accordion-button collapsed fw-bold text-dark-blue" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                    ¿Qué diferencia hay entre este servicio y un estudio tradicional de Datanalisis?
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted text-sm">
+                                    Las firmas tradicionales te entregan un reporte estático del pasado en PDF. Nosotros te entregamos la infraestructura digital para que los datos de tu negocio y tu entorno se recopilen y actualicen solos en tiempo real para siempre.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="py-5 bg-dark text-white border-top border-2 border-dark">
+        <div class="container text-center">
+            <span class="p-2 bg-pastel-yellow border border-2 border-dark rounded-circle me-2 d-inline-flex align-items-center justify-content-center mb-3" style="width: 40px; height: 40px;">
+                <i class="fa-solid fa-brain text-dark"></i>
+            </span>
+            <h5 class="fw-extrabold text-white">IntelData<span class="text-accent-yellow">.ve</span></h5>
+            <p class="text-xs text-white-50 max-w-sm mx-auto mb-4">La democratización del dato para PYMEs y corporaciones en expansión en Venezuela.</p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <a href="https://wa.me/584248188481" target="_blank" class="text-white text-lg hover-accent"><i class="fa-brands fa-whatsapp"></i> +58 424-8188481</a>
+                <span class="text-muted">|</span>
+                <a href="https://instagram.com/yerson.014" target="_blank" class="text-white text-lg hover-accent"><i class="fa-brands fa-instagram"></i> @yerson.014</a>
+            </div>
+            <div class="border-top border-secondary border-opacity-25 pt-4">
+                <p class="text-xs text-white-50 mb-1">© 2026 IntelData.ve • Todos los derechos reservados. Automatizado con n8n de manera nativa.</p>
+                <p class="text-xs text-white">Diseñado y Desarrollado por <strong class="text-accent-yellow">IntelData Solutions (Yerson)</strong> para la optimización de procesos de datos.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Social Chat Bubble Widgets -->
+    <div class="floating-social right">
+        <a href="https://wa.me/584248188481" target="_blank" class="bubble-link bubble-whatsapp">
+            <span class="bubble-tooltip">Conectar por WhatsApp</span>
+            <i class="fa-brands fa-whatsapp fa-2xl"></i>
+        </a>
+    </div>
+
+    <div class="floating-social left">
+        <a href="https://instagram.com/yerson.014" target="_blank" class="bubble-link bubble-instagram">
+            <span class="bubble-tooltip">Ver en Instagram</span>
+            <i class="fa-brands fa-instagram fa-2xl"></i>
+        </a>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Interactive Elements Configuration
+        document.addEventListener('DOMContentLoaded', () => {
+            setupRoiCalculator();
+            setupInteractiveWorkflow();
+            setupCustomScheduler();
+            setupDirectInquiryForm();
+        });
+
+        // 4. Direct Inquiry Form Simulator Logic
+        function setupDirectInquiryForm() {
+            const form = document.getElementById('directInquiryForm');
+            const successBox = document.getElementById('contactFormSuccess');
+            const logName = document.getElementById('logContactName');
+            const logWhatsapp = document.getElementById('logContactWhatsapp');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const nameVal = document.getElementById('contactFormName').value;
+                const whatsappVal = document.getElementById('contactFormWhatsapp').value;
+
+                // Set content
+                logName.textContent = nameVal;
+                logWhatsapp.textContent = whatsappVal;
+
+                // Show feedback box
+                successBox.classList.remove('d-none');
+                
+                // Clear the form fields
+                form.reset();
+            });
+        }
+
+        // 1. ROI Calculator Logic
+        function setupRoiCalculator() {
+            const hoursRange = document.getElementById('hoursRange');
+            const costRange = document.getElementById('costRange');
+            
+            const hoursVal = document.getElementById('hoursVal');
+            const costVal = document.getElementById('costVal');
+            const totalAhorroDisplay = document.getElementById('totalAhorro');
+            const hoursSavedAnual = document.getElementById('hoursSavedAnual');
+
+            function calculateROI() {
+                const hours = parseFloat(hoursRange.value);
+                const cost = parseFloat(costRange.value);
+                
+                hoursVal.textContent = `${hours} hrs`;
+                costVal.textContent = `$${cost}/hr`;
+
+                // Calculation formula: (Hours * 4.33 weeks/month * Cost per hour) - VPS operative cost ($5)
+                const monthlySavings = (hours * 4.33 * cost) - 5;
+                const formattedSavings = monthlySavings > 0 ? monthlySavings.toFixed(2) : "0.00";
+                
+                totalAhorroDisplay.textContent = `$${parseFloat(formattedSavings).toLocaleString('es-ES', {minimumFractionDigits: 2})}`;
+
+                // Calculate total yearly hours saved
+                const yearlyHours = Math.round(hours * 52);
+                hoursSavedAnual.textContent = yearlyHours.toLocaleString('es-ES');
+            }
+
+            hoursRange.addEventListener('input', calculateROI);
+            costRange.addEventListener('input', calculateROI);
+
+            // Initial calculation
+            calculateROI();
+        }
+
+        // 2. n8n workflow visual step-by-step looping preview simulator
+        function setupInteractiveWorkflow() {
+            const nodes = [
+                document.getElementById('hero-node-1'),
+                document.getElementById('hero-node-2'),
+                document.getElementById('hero-node-3')
+            ];
+            
+            let currentStep = 0;
+
+            function playWorkflowStep() {
+                // Remove active classes
+                nodes.forEach(node => {
+                    node.classList.remove('active', 'border-2', 'border-dark');
+                });
+
+                // Highlight active step
+                nodes[currentStep].classList.add('active', 'border-2', 'border-dark');
+
+                currentStep = (currentStep + 1) % nodes.length;
+            }
+
+            // Loop visual steps every 2.5 seconds
+            setInterval(playWorkflowStep, 2500);
+            playWorkflowStep();
+        }
+
+        // 3. Multi-step Scheduler & Micro-conversion Simulator Form logic
+        function setupCustomScheduler() {
+            const dateButtons = document.querySelectorAll('.step1-date-btn');
+            const timeButtons = document.querySelectorAll('.step1-time-btn');
+            const toStep2Button = document.getElementById('toStep2');
+            
+            let selectedDate = '';
+            let selectedTime = '';
+
+            // Handle date selections
+            dateButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Reset styling of other date buttons
+                    dateButtons.forEach(b => b.classList.replace('btn-dark', 'btn-outline-dark'));
+                    // Highlight selected
+                    btn.classList.replace('btn-outline-dark', 'btn-dark');
+                    selectedDate = btn.getAttribute('data-date');
+                    checkStep1Completion();
+                });
+            });
+
+            // Handle time selections
+            timeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Reset styling
+                    timeButtons.forEach(b => b.classList.replace('btn-dark', 'btn-outline-dark'));
+                    // Highlight selected
+                    btn.classList.replace('btn-outline-dark', 'btn-dark');
+                    selectedTime = btn.getAttribute('data-time');
+                    checkStep1Completion();
+                });
+            });
+
+            function checkStep1Completion() {
+                if (selectedDate && selectedTime) {
+                    toStep2Button.removeAttribute('disabled');
+                }
+            }
+
+            // Navigation to Step 2
+            toStep2Button.addEventListener('click', () => {
+                document.getElementById('step1').classList.add('none');
+                document.getElementById('step1').style.display = 'none';
+                
+                document.getElementById('step2').classList.remove('d-none');
+                
+                document.getElementById('schedulerTitle').textContent = `Paso 2: Datos de la Auditoría (${selectedDate} a las ${selectedTime})`;
+                document.getElementById('schedulerStepText').textContent = 'Paso 2 de 3';
+            });
+
+            // Back button logic to Step 1
+            document.getElementById('backToStep1').addEventListener('click', () => {
+                document.getElementById('step2').classList.add('d-none');
+                document.getElementById('step1').style.display = 'block';
+                document.getElementById('schedulerTitle').textContent = 'Paso 1: Selecciona fecha y hora';
+                document.getElementById('schedulerStepText').textContent = 'Paso 1 de 3';
+            });
+
+            // Handle Final Submission (Simulating the active n8n backend trigger)
+            const form = document.getElementById('microConversionForm');
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const clientEmail = document.getElementById('clientEmail').value;
+                document.getElementById('spanClientEmail').textContent = clientEmail;
+
+                // Transpose state to Step 3 (Success & dynamic output)
+                document.getElementById('step2').classList.add('d-none');
+                document.getElementById('step3').classList.remove('d-none');
+                document.getElementById('schedulerTitle').textContent = '¡Diagnóstico en Proceso!';
+                document.getElementById('schedulerStepText').textContent = 'Paso 3 de 3';
+            });
+        }
+    </script>
+</body>
+</html>
